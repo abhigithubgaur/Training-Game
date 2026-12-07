@@ -1,0 +1,1747 @@
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Center — Industrial Assessment</title>
+  <style>
+    :root {
+      --bg-slate: #2c3e50;
+      --bg-slate-dark: #22303e;
+      --bg-light: #f0f2f5;
+      --teal: #10e0b0;
+      --blue: #3498db;
+      --gray-btn: #7f8c8d;
+      --red-btn: #c0392b;
+      --peach-btn: #f3a683;
+      --cream: #fffbd6;
+      --border-dark: #111;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body {
+      background-color: var(--bg-slate);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .screen { display: none; min-height: 100vh; width: 100%; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+    }
+
+    .tabs-left {
+      display: flex;
+      gap: 2px;
+      background: #e5e7eb;
+      padding: 2px;
+      border-radius: 3px;
+    }
+
+    .tab-btn {
+      border: 1px solid #9ca3af;
+      background: #f3f4f6;
+      color: #111;
+      padding: 4px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #fff;
+      border-bottom: 2px solid var(--blue);
+      font-weight: 700;
+    }
+
+    .back-btn {
+      background: #374151;
+      color: #fff;
+      border: 1px solid #d1d5db;
+      padding: 6px 20px;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .back-btn:hover { background: #4b5563; }
+
+    /* 1. MAIN DASHBOARD */
+    .dash-header {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 28px;
+    }
+
+    .brand-logo {
+      position: absolute;
+      left: 16px;
+      top: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-logo img {
+      height: 82px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .dash-title-wrap {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .dash-title-wrap h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .dash-title-wrap p {
+      font-size: 17px;
+      color: #e2e8f0;
+      margin-top: 4px;
+    }
+
+    .admin-btn {
+      position: absolute;
+      right: 26px;
+      top: 18px;
+      background: transparent;
+      color: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 8px 22px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .admin-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin: 44px auto 40px;
+      width: 100%;
+      max-width: 540px;
+      padding: 0 16px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      height: 74px;
+      border: 2px solid #111;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .menu-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .menu-btn:active { transform: translateY(1px); }
+
+    .btn-color { background-color: var(--teal); }
+    .btn-memory { background-color: var(--blue); }
+    .btn-component { background-color: var(--gray-btn); }
+    .btn-problems { background-color: var(--red-btn); }
+    .btn-defect { background-color: var(--peach-btn); }
+
+    /* 2. USER DETAILS MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 340px;
+      background: #fff;
+      color: #111;
+      border-radius: 6px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: #4b5563;
+      padding: 0 4px;
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .form-row label {
+      width: 68px;
+      font-weight: 500;
+      color: #111;
+    }
+
+    .form-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #9ca3af;
+      border-radius: 2px;
+      font-size: 14px;
+    }
+    .form-row input:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+
+    .date-val {
+      font-size: 14px;
+      color: #111;
+    }
+
+    .modal-submit-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .modal-submit-btn {
+      background: #cfe2f3;
+      border: 1px solid #4b5563;
+      color: #111;
+      padding: 6px 22px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .modal-submit-btn:hover { background: #bdd7ee; }
+
+    /* 3A. COLOR IDENTIFICATION GAME */
+    .color-game-screen {
+      background: #efefef;
+      color: #111;
+    }
+
+    .color-main {
+      display: flex;
+      gap: 28px;
+      padding: 8px 24px 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .color-grid-wrap {
+      flex: 1;
+      min-width: 680px;
+    }
+
+    .grid-8x12 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px 14px;
+    }
+
+    .swatch-cell {
+      height: 62px;
+      border: 1px solid #333;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+    .swatch-cell.blank {
+      background: #fff;
+      border: 1px solid #bbb;
+    }
+    .swatch-cell.selected {
+      outline: 3px solid #2563eb;
+      z-index: 2;
+    }
+
+    .color-submit-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .color-submit-btn {
+      background: #87e887;
+      border: 1px solid #666;
+      padding: 10px 72px;
+      font-size: 15px;
+      color: #111;
+      cursor: pointer;
+    }
+    .color-submit-btn:hover { filter: brightness(0.96); }
+
+    .color-sidebar {
+      width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      margin-top: 44px;
+    }
+
+    .info-box {
+      border: 1px solid #888;
+      padding: 14px 16px;
+      background: #f5f5f5;
+      font-size: 16px;
+      line-height: 2.1;
+    }
+
+    .palette-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 10px;
+      background: #e5e7eb;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+    }
+
+    .palette-chip {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #222;
+      cursor: pointer;
+    }
+
+    /* 3B. MEMORY CHECK GAME */
+    .memory-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 24px 16px;
+      flex: 1;
+    }
+
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 165px);
+      grid-template-rows: repeat(3, 165px);
+      gap: 16px;
+      margin-left: 16px;
+      margin-top: 10px;
+    }
+
+    .mem-cell {
+      border: 1px solid #111;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+    }
+    .mem-cell.selected-cell {
+      outline: 4px solid #fff;
+    }
+
+    .color-selector-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-right: 180px;
+      margin-top: 14px;
+    }
+
+    .color-pick-btn {
+      width: 112px;
+      padding: 6px 10px;
+      border: 2px solid #e5e7eb;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .memory-footer-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 22px 10px;
+    }
+
+    .score-text {
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .full-submit-bar {
+      width: 100%;
+      padding: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .submit-green {
+      background: #2ecc71;
+      color: #fff;
+    }
+    .submit-green:hover { background: #27ae60; }
+
+    .submit-coral {
+      background: #f28b82;
+      color: #fff;
+    }
+    .submit-coral:hover { background: #e57373; }
+
+    /* 3C & 3E. COMPONENT & DEFECT SCREENS (Exact Photos) */
+    .catalog-4x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px 6px;
+      padding: 2px 8px 12px;
+      flex: 1;
+    }
+
+    .catalog-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 4px;
+    }
+
+    .catalog-card img {
+      height: 118px;
+      width: auto;
+      max-width: 210px;
+      object-fit: contain;
+    }
+
+    .catalog-label {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .test-grid-2x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 28px;
+      padding: 10px 28px 16px;
+      flex: 1;
+    }
+
+    .test-pair {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .test-img-box {
+      width: 115px;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .test-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .arrow-sym {
+      font-size: 18px;
+      color: #111;
+      font-weight: bold;
+    }
+
+    .drop-zone {
+      width: 145px;
+      height: 138px;
+      background: var(--cream);
+      color: #111;
+      border: 1px solid #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .drop-zone.drag-over {
+      border: 2px dashed #2563eb;
+      background: #fef9c3;
+    }
+
+    .tiles-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 16px;
+      justify-content: center;
+    }
+
+    .drag-tile {
+      background: #e5e7eb;
+      color: #111;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 2px;
+      cursor: grab;
+      user-select: none;
+      text-align: center;
+    }
+    .drag-tile:active { cursor: grabbing; }
+
+    /* Defect Learning & Testing */
+    .defect-learn-row {
+      display: flex;
+      gap: 10px;
+      padding: 4px 10px;
+    }
+
+    .defect-learn-card {
+      width: 410px;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px;
+      text-align: center;
+    }
+
+    .defect-learn-card img {
+      height: 165px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .defect-learn-title {
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .defect-test-row {
+      display: flex;
+      gap: 48px;
+      padding: 10px 14px;
+      flex: 1;
+    }
+
+    .defect-bottom-area {
+      margin-top: auto;
+    }
+
+    .defect-tiles-left {
+      display: flex;
+      gap: 8px;
+      padding: 0 12px 10px;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #111;
+    }
+    .admin-table th, .admin-table td {
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      text-align: left;
+    }
+    .admin-table th { background: #f3f4f6; }
+
+    /* =========================================================
+       MODERN TRAINING CENTER UI — visual refresh
+       Existing HTML structure and application logic are retained.
+       ========================================================= */
+    :root {
+      --bg-slate: #f3f6fb;
+      --bg-slate-dark: #e8eef7;
+      --bg-light: #f7f9fc;
+      --teal: #20bfa9;
+      --blue: #3563e9;
+      --gray-btn: #64748b;
+      --red-btn: #e16b68;
+      --peach-btn: #e6a15c;
+      --cream: #fff8e8;
+      --border-dark: #dce3ee;
+      --ink: #17243a;
+      --muted: #718096;
+      --surface: #ffffff;
+      --line: #e5eaf2;
+      --shadow: 0 16px 40px rgba(25, 45, 80, .09);
+      --shadow-soft: 0 8px 24px rgba(25, 45, 80, .07);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg-slate);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(53, 99, 233, .28);
+      outline-offset: 2px;
+    }
+
+    .screen { display: none; min-height: 100vh; width: 100%; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Dashboard */
+    #screen-dashboard {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 8% 8%, rgba(65, 111, 239, .13), transparent 34%),
+        radial-gradient(ellipse at 92% 85%, rgba(32, 191, 169, .12), transparent 30%),
+        #f5f7fc;
+    }
+    #screen-dashboard::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 520px;
+      height: 520px;
+      border: 1px solid rgba(53, 99, 233, .08);
+      border-radius: 50%;
+      top: -330px;
+      right: -100px;
+      box-shadow: 0 0 0 45px rgba(53,99,233,.025), 0 0 0 90px rgba(53,99,233,.02);
+    }
+    .dash-header {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 170px;
+      padding: 30px 32px;
+      margin: 22px auto 0;
+      width: min(1160px, calc(100% - 48px));
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(226,232,242,.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+    }
+    .brand-logo { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
+    .brand-logo img { height: 76px; width: auto; max-width: 150px; object-fit: contain; }
+    .dash-title-wrap { text-align: center; margin: 0; padding: 0 150px; }
+    .dash-title-wrap h1 {
+      color: #172b4d;
+      font-size: clamp(25px, 3vw, 36px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -.9px;
+    }
+    .dash-title-wrap p { color: #718096; margin-top: 10px; font-size: 15px; font-weight: 500; }
+    .admin-btn {
+      position: absolute;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #172b4d;
+      color: white;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(23,43,77,.16);
+    }
+    .admin-btn:hover { background: #25416f; transform: translateY(calc(-50% - 2px)); box-shadow: 0 9px 20px rgba(23,43,77,.2); }
+
+    .menu-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 38px auto 54px;
+      width: min(900px, calc(100% - 48px));
+      max-width: none;
+      padding: 0;
+    }
+    .menu-btn {
+      position: relative;
+      width: 100%;
+      min-height: 104px;
+      height: auto;
+      padding: 24px 26px 24px 82px;
+      text-align: left;
+      border: 1px solid #e3e9f3;
+      border-radius: 17px;
+      background: #fff;
+      color: #1d2d49;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .menu-btn::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--module-color, #3563e9);
+      box-shadow: 0 7px 16px color-mix(in srgb, var(--module-color, #3563e9) 25%, transparent);
+    }
+    .menu-btn::after {
+      content: "→";
+      position: absolute;
+      right: 23px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9aa8bd;
+      font-size: 22px;
+      font-weight: 500;
+    }
+    .menu-btn:hover { transform: translateY(-4px); border-color: #cbd7ee; box-shadow: 0 16px 32px rgba(25,45,80,.12); }
+    .menu-btn:active { transform: translateY(-1px); }
+    .btn-color { --module-color: #20bfa9; }
+    .btn-memory { --module-color: #5278ed; }
+    .btn-component { --module-color: #8292a9; }
+    .btn-problems { --module-color: #e16b68; }
+    .btn-defect { --module-color: #e6a15c; }
+    .btn-defect { grid-column: 1 / -1; }
+
+    /* Shared modal system */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      padding: 20px;
+      background: rgba(15, 27, 48, .56);
+      backdrop-filter: blur(7px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(440px, 100%);
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 20px;
+      box-shadow: 0 28px 80px rgba(8,20,42,.28);
+      overflow: hidden;
+      animation: modalIn .22s ease-out;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 19px 22px;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      color: #243653;
+      font-weight: 750;
+    }
+    .modal-close {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      background: #f1f4f9;
+      border: 0;
+      border-radius: 9px;
+      font-size: 17px;
+      cursor: pointer;
+      color: #61718a;
+    }
+    .modal-close:hover { background: #e7edf7; color: #172b4d; }
+    .modal-body { padding: 24px; }
+    .form-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 18px; font-size: 13px; }
+    .form-row label { width: auto; color: #455570; font-weight: 700; }
+    .form-row input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dce4ef;
+      border-radius: 10px;
+      background: #fbfcfe;
+      color: #17243a;
+      font-size: 14px;
+    }
+    .form-row input:focus { outline: 3px solid rgba(53,99,233,.13); border-color: #5278ed; }
+    .date-val { color: #52627b; font-size: 14px; padding: 11px 13px; border-radius: 9px; background: #f4f7fb; }
+    .modal-submit-wrap { display: flex; justify-content: stretch; margin-top: 22px; }
+    .modal-submit-btn {
+      width: 100%;
+      background: #3563e9;
+      border: 0;
+      color: #fff;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      border-radius: 10px;
+      box-shadow: 0 7px 16px rgba(53,99,233,.2);
+    }
+    .modal-submit-btn:hover { background: #2854d7; transform: translateY(-1px); }
+
+    /* Shared training screen shell */
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 17px 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 3px 12px rgba(25,45,80,.035);
+    }
+    .back-btn {
+      background: #f3f6fb;
+      color: #334663;
+      border: 1px solid #e0e7f1;
+      padding: 10px 17px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .back-btn:hover { background: #e8eef8; border-color: #ccd8e9; transform: translateY(-1px); }
+    .tabs-left {
+      display: flex;
+      gap: 5px;
+      background: #f1f4f9;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: #718096;
+      padding: 9px 15px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+    .tab-btn.active { background: #fff; color: #315bd2; box-shadow: 0 2px 8px rgba(25,45,80,.09); }
+
+    /* Color identification */
+    .color-game-screen { background: #f4f7fb; color: var(--ink); }
+    .color-main { display: flex; gap: 24px; padding: 24px; align-items: flex-start; flex-wrap: wrap; max-width: 1500px; width: 100%; margin: 0 auto; }
+    .color-grid-wrap { flex: 1 1 650px; min-width: 0; background: #fff; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-soft); }
+    .grid-8x12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+    .swatch-cell { height: clamp(34px, 4vw, 58px); border: 1px solid rgba(30,45,70,.13); border-radius: 7px; cursor: pointer; position: relative; display: flex; overflow: hidden; transition: transform .14s, box-shadow .14s; }
+    .swatch-cell:hover { transform: scale(1.035); box-shadow: 0 3px 8px rgba(20,35,60,.14); }
+    .swatch-cell.blank { background: #f8fafc; border: 1px dashed #b8c5d8; }
+    .swatch-cell.selected { outline: 3px solid #3563e9; outline-offset: 2px; z-index: 2; }
+    .color-submit-wrap { display: flex; justify-content: center; margin-top: 20px; }
+    .color-submit-btn { background: #20bfa9; border: 0; border-radius: 10px; padding: 12px 54px; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 7px 16px rgba(32,191,169,.2); }
+    .color-submit-btn:hover { background: #16a993; transform: translateY(-2px); }
+    .color-sidebar { width: 255px; display: flex; flex-direction: column; gap: 16px; margin-top: 0; }
+    .info-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: #fff; font-size: 14px; line-height: 2; color: #53637d; box-shadow: var(--shadow-soft); }
+    .info-box span { color: #1b2d4b; font-weight: 800; }
+    .palette-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 16px; padding: 13px; background: #f7f9fc; border: 1px solid var(--line); border-radius: 12px; }
+    .palette-chip { width: 30px; height: 30px; border: 2px solid #fff; outline: 1px solid #d7dfeb; border-radius: 7px; cursor: pointer; transition: transform .14s; }
+    .palette-chip:hover { transform: scale(1.12); }
+
+    /* Memory game */
+    #screen-memory { background: radial-gradient(circle at 50% 0%, #263f68, #14243d 65%); color: #fff; }
+    #screen-memory .game-topbar { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+    #screen-memory .back-btn { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); color: #fff; }
+    .memory-body { display: flex; justify-content: center; align-items: center; gap: clamp(30px, 8vw, 110px); padding: 34px 24px; flex: 1; flex-wrap: wrap; }
+    .grid-3x3 { display: grid; grid-template-columns: repeat(3, minmax(85px, 145px)); grid-template-rows: repeat(3, minmax(85px, 145px)); gap: 13px; margin: 0; padding: 15px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.2); }
+    .mem-cell { border: 2px solid rgba(255,255,255,.2); border-radius: 13px; cursor: pointer; position: relative; transition: transform .15s, outline .15s; box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
+    .mem-cell:hover { transform: scale(1.025); }
+    .mem-cell.selected-cell { outline: 3px solid #fff; outline-offset: 3px; }
+    .color-selector-stack { display: grid; grid-template-columns: repeat(3, minmax(88px, 1fr)); gap: 10px; margin: 0; max-width: 360px; }
+    .color-pick-btn { width: 100%; min-height: 48px; padding: 10px; border: 2px solid rgba(255,255,255,.5); border-radius: 11px; font-weight: 800; font-size: 13px; cursor: pointer; text-align: center; box-shadow: 0 5px 12px rgba(0,0,0,.13); }
+    .color-pick-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .memory-footer-row { display: flex; justify-content: center; padding: 0 22px 20px; }
+    .score-text { font-size: 20px; font-weight: 800; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 10px 20px; }
+    .full-submit-bar { width: 100%; padding: 16px; font-size: 15px; font-weight: 800; border: 0; cursor: pointer; }
+    .submit-green { background: #20bfa9; color: #fff; }
+    .submit-green:hover { background: #16a993; }
+    .submit-coral { background: #3563e9; color: #fff; }
+    .submit-coral:hover { background: #2854d7; }
+
+    /* Component and defect catalog cards */
+    #screen-component, #screen-defect { background: #f4f7fb; color: var(--ink); }
+    .catalog-4x3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 24px; flex: 1; align-content: start; max-width: 1400px; width: 100%; margin: 0 auto; }
+    .catalog-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 210px; border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: #fff; box-shadow: var(--shadow-soft); transition: transform .18s, box-shadow .18s; }
+    .catalog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .catalog-card img { height: 132px; width: 100%; max-width: 220px; object-fit: contain; }
+    .catalog-label { margin-top: 2px; font-size: 14px; font-weight: 800; color: #263956; text-align: center; }
+    .test-grid-2x3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 24px; flex: 1; align-content: start; }
+    .test-pair { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow-soft); }
+    .test-img-box { width: 112px; height: 132px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f7f9fc; border-radius: 10px; padding: 8px; }
+    .test-img-box img { width: 100%; height: 100%; object-fit: contain; }
+    .arrow-sym { font-size: 19px; color: #8b9ab0; font-weight: 800; }
+    .drop-zone { width: 140px; min-height: 132px; background: #f8faff; color: #344765; border: 2px dashed #c7d3e4; border-radius: 11px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 750; font-size: 13px; padding: 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+    .drop-zone.drag-over { border: 2px dashed #3563e9; background: #edf2ff; }
+    .tiles-tray { display: flex; flex-wrap: wrap; gap: 9px; padding: 14px 20px 20px; justify-content: center; }
+    .drag-tile { background: #edf2ff; color: #294caa; border: 1px solid #d8e2ff; font-weight: 750; font-size: 13px; padding: 10px 15px; border-radius: 9px; cursor: grab; user-select: none; text-align: center; }
+    .drag-tile:hover { background: #e1eaff; }
+    .drag-tile:active { cursor: grabbing; }
+    .defect-learn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 26px; }
+    .defect-learn-card { flex: 1 1 300px; max-width: 480px; border: 1px solid var(--line); border-radius: 17px; padding: 18px; text-align: center; background: #fff; box-shadow: var(--shadow-soft); }
+    .defect-learn-card img { height: 190px; max-width: 100%; object-fit: contain; }
+    .defect-learn-title { margin-top: 12px; font-size: 15px; font-weight: 800; color: #263956; }
+    .defect-test-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; padding: 24px; flex: 1; }
+    .defect-bottom-area { margin-top: auto; background: #fff; border-top: 1px solid var(--line); }
+    .defect-tiles-left { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; padding: 16px 12px; }
+
+    /* Admin data table */
+    .admin-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 16px; font-size: 12px; color: #33445f; min-width: 650px; }
+    .admin-table th, .admin-table td { border: 0; border-bottom: 1px solid #e8edf4; padding: 11px 10px; text-align: left; }
+    .admin-table th { background: #f3f6fb; color: #53637d; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 800; position: sticky; top: 0; }
+    .admin-table tbody tr:hover { background: #f8faff; }
+    #adminModal .modal-body { overflow-x: auto; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dash-header { min-height: 150px; }
+      .brand-logo img { height: 58px; max-width: 105px; }
+      .dash-title-wrap { padding: 0 115px; }
+      .menu-stack { width: min(760px, calc(100% - 36px)); }
+      .color-sidebar { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .test-grid-2x3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      .dash-header { width: calc(100% - 28px); margin-top: 14px; padding: 105px 18px 22px; min-height: 0; border-radius: 18px; }
+      .brand-logo { left: 18px; top: 17px; transform: none; }
+      .brand-logo img { height: 54px; max-width: 100px; }
+      .admin-btn { top: 22px; right: 16px; transform: none; padding: 9px 13px; }
+      .admin-btn:hover { transform: translateY(-2px); }
+      .dash-title-wrap { padding: 0; }
+      .dash-title-wrap h1 { font-size: 25px; }
+      .dash-title-wrap p { font-size: 14px; }
+      .menu-stack { grid-template-columns: 1fr; gap: 12px; margin: 22px auto 34px; width: calc(100% - 28px); }
+      .menu-btn { min-height: 82px; padding: 18px 48px 18px 72px; font-size: 14px; border-radius: 14px; }
+      .menu-btn::before { left: 17px; width: 38px; height: 38px; }
+      .menu-btn::after { right: 16px; }
+      .btn-defect { grid-column: auto; }
+      .game-topbar { padding: 12px 14px; }
+      .tabs-left { max-width: calc(100vw - 100px); overflow-x: auto; }
+      .tab-btn { white-space: nowrap; padding: 9px 10px; font-size: 11px; }
+      .color-main { padding: 12px; gap: 12px; }
+      .color-grid-wrap { padding: 11px; }
+      .grid-8x12 { gap: 4px; }
+      .swatch-cell { height: clamp(23px, 7vw, 38px); border-radius: 4px; }
+      .palette-bar { gap: 6px; padding: 9px; }
+      .palette-chip { width: 25px; height: 25px; }
+      .color-sidebar { grid-template-columns: 1fr; gap: 10px; }
+      .info-box { padding: 12px 15px; }
+      .memory-body { gap: 24px; padding: 24px 12px; }
+      .grid-3x3 { grid-template-columns: repeat(3, minmax(72px, 25vw)); grid-template-rows: repeat(3, minmax(72px, 25vw)); gap: 8px; padding: 10px; }
+      .color-selector-stack { width: 100%; max-width: 340px; }
+      .catalog-4x3 { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; padding: 13px; }
+      .catalog-card { min-height: 160px; padding: 12px; }
+      .catalog-card img { height: 100px; }
+      .test-grid-2x3 { grid-template-columns: 1fr; gap: 10px; padding: 13px; }
+      .test-pair { justify-content: space-between; gap: 8px; padding: 10px; }
+      .test-img-box { width: 31%; height: 112px; }
+      .drop-zone { width: 43%; min-height: 112px; }
+      .defect-learn-row, .defect-test-row { padding: 13px; gap: 12px; }
+      .defect-learn-card { flex-basis: 100%; }
+      .modal-body { padding: 18px; }
+      .modal-header { padding: 15px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- 1. MAIN DASHBOARD -->
+  <section id="screen-dashboard" class="screen active">
+    <header class="dash-header">
+      <div class="brand-logo">
+        <img src="/images/img.png" alt="Dhoot Logo" />
+      </div>
+      <div class="dash-title-wrap">
+        <h1>Welcome to the Training Center</h1>
+        <p>Choose a training:</p>
+      </div>
+      <button class="admin-btn" onclick="openAdminModal()">Admin</button>
+    </header>
+
+    <div class="menu-stack">
+      <button class="menu-btn btn-color" onclick="openUserModal('COLOR_GAME', 'Start Color Identification Game')">Start Color Identification Game</button>
+      <button class="menu-btn btn-memory" onclick="openUserModal('MEMORY_GAME', 'Start Memory Check Game')">Start Memory Check Game</button>
+      <button class="menu-btn btn-component" onclick="openUserModal('COMPONENT_ID', 'Start Component Identification')">Start Component Identification</button>
+      <button class="menu-btn btn-problems" onclick="showProblemsPlaceholder()">Start Identification of Problems</button>
+      <button class="menu-btn btn-defect" onclick="openUserModal('DEFECT_ID', 'Start Defect Identification')">Start Defect Identification</button>
+    </div>
+  </section>
+
+  <!-- 2. SHARED USER DETAILS MODAL -->
+  <div id="userModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Enter User Details</span>
+        <button class="modal-close" onclick="closeUserModal()">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="submitUserDetails(event)">
+        <div class="form-row">
+          <label for="userNameInput">Name:</label>
+          <input id="userNameInput" type="text" required placeholder="Enter name" />
+        </div>
+        <div class="form-row">
+          <label for="userIdInput">ID:</label>
+          <input id="userIdInput" type="text" required placeholder="Employee ID" />
+        </div>
+        <div class="form-row">
+          <label>Date:</label>
+          <span id="modalDateDisplay" class="date-val"></span>
+        </div>
+        <div class="modal-submit-wrap">
+          <button type="submit" class="modal-submit-btn">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box" style="width: 720px; max-width: 95vw;">
+      <div class="modal-header">
+        <strong>Training Center — Session & Score Records</strong>
+        <button class="modal-close" onclick="closeAdminModal()">✕</button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        <p style="font-size: 13px; color: #374151;">Persisted in Spring Data JPA (H2 Database). Completed and active trainee sessions:</p>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Emp ID</th>
+              <th>Date</th>
+              <th>Module</th>
+              <th>Right</th>
+              <th>Wrong</th>
+              <th>Score</th>
+              <th>Time (s)</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION 1: COLOR IDENTIFICATION GAME -->
+  <section id="screen-color" class="screen color-game-screen">
+    <div class="game-topbar">
+      <div></div>
+      <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+    </div>
+
+    <div class="color-main">
+      <div class="color-grid-wrap">
+        <div id="colorGrid" class="grid-8x12"></div>
+
+        <div class="palette-bar" title="Click a swatch in the bottom 4 rows, then click a color here to match">
+          <span style="font-size:12px; font-weight:700; align-self:center; margin-right:6px;">Color Swatches:</span>
+        </div>
+
+        <div class="color-submit-wrap">
+          <button class="color-submit-btn" onclick="submitColorGame()">Submit</button>
+        </div>
+      </div>
+
+      <aside class="color-sidebar">
+        <div class="info-box">
+          <div>Time Elapsed: <span id="colorTimer">00:00</span></div>
+          <div>Name : <span id="colorUserName">-</span></div>
+          <div>Employee Id : <span id="colorUserId">-</span></div>
+        </div>
+
+        <div class="info-box">
+          <div>Result</div>
+          <div>Right : <span id="colorRightCount"></span></div>
+          <div>Wrong : <span id="colorWrongCount"></span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- OPTION 2: MEMORY CHECK GAME -->
+  <section id="screen-memory" class="screen">
+    <div class="game-topbar">
+      <div></div>
+      <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+    </div>
+
+    <div class="memory-body">
+      <div id="memoryGrid" class="grid-3x3"></div>
+      <div class="color-selector-stack" id="memoryColorButtons"></div>
+    </div>
+
+    <div class="memory-footer-row">
+      <div class="score-text">Score: <span id="memoryScore">0</span></div>
+    </div>
+    <button class="full-submit-bar submit-green" onclick="submitMemoryGame()">Submit</button>
+  </section>
+
+  <!-- OPTION 3: COMPONENT IDENTIFICATION -->
+  <section id="screen-component" class="screen">
+    <div class="game-topbar">
+      <div class="tabs-left">
+        <button id="tabCompMaster" class="tab-btn active" onclick="switchComponentTab('master')">Child Part Master</button>
+        <button id="tabCompTest" class="tab-btn" onclick="switchComponentTab('test')">Test Your Knowledge</button>
+      </div>
+      <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+    </div>
+
+    <div id="compMasterView" class="catalog-4x3"></div>
+
+    <div id="compTestView" style="display:none; flex-direction:column; flex:1;">
+      <div id="compTestGrid" class="test-grid-2x3"></div>
+      <div id="compTilesTray" class="tiles-tray"></div>
+      <button class="full-submit-bar submit-coral" onclick="submitComponentTest()">Submit</button>
+    </div>
+  </section>
+
+  <!-- OPTION 5: DEFECT IDENTIFICATION -->
+  <section id="screen-defect" class="screen">
+    <div class="game-topbar">
+      <div class="tabs-left">
+        <button id="tabDefMaster" class="tab-btn active" onclick="switchDefectTab('master')">Defect Master</button>
+        <button id="tabDefTest" class="tab-btn" onclick="switchDefectTab('test')">Test Your Knowledge</button>
+      </div>
+      <button class="back-btn" onclick="goBackToDashboard()">Back</button>
+    </div>
+
+    <div id="defMasterView" class="defect-learn-row"></div>
+
+    <div id="defTestView" style="display:none; flex-direction:column; flex:1;">
+      <div id="defTestRow" class="defect-test-row"></div>
+      <div class="defect-bottom-area">
+        <div id="defTilesLeft" class="defect-tiles-left"></div>
+        <button class="full-submit-bar submit-coral" onclick="submitDefectTest()">Submit</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let pendingModule = null;
+    let currentSession = {
+      id: null,
+      traineeName: '',
+      employeeId: '',
+      sessionDateLabel: '',
+      moduleName: '',
+      startTime: Date.now()
+    };
+
+    let catalogCache = { COMPONENT: [], DEFECT: [] };
+
+    function formatNowDDMMYYYYHHMM() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function openUserModal(moduleKey, moduleLabel) {
+      pendingModule = { key: moduleKey, label: moduleLabel };
+      document.getElementById('modalDateDisplay').textContent = formatNowDDMMYYYYHHMM();
+      document.getElementById('userModal').classList.add('open');
+      setTimeout(() => document.getElementById('userNameInput').focus(), 50);
+    }
+
+    function closeUserModal() {
+      document.getElementById('userModal').classList.remove('open');
+    }
+
+    function showProblemsPlaceholder() {
+      alert("Identification of Problems is currently marked as 'Coming Soon' / Placeholder in the Training Center flow.");
+    }
+
+    async function submitUserDetails(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('userNameInput').value.trim();
+      const idVal = document.getElementById('userIdInput').value.trim();
+      const dateVal = formatNowDDMMYYYYHHMM();
+
+      currentSession = {
+        id: null,
+        traineeName: nameVal,
+        employeeId: idVal,
+        sessionDateLabel: dateVal,
+        moduleName: pendingModule.label,
+        startTime: Date.now()
+      };
+
+      try {
+        const res = await fetch('/api/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            traineeName: nameVal,
+            employeeId: idVal,
+            sessionDateLabel: dateVal,
+            moduleName: pendingModule.label,
+            rightCount: 0,
+            wrongCount: 0,
+            score: 0,
+            elapsedSeconds: 0
+          })
+        });
+        if (res.ok) {
+          const saved = await res.json();
+          currentSession.id = saved.id;
+        }
+      } catch (err) {
+        console.warn("Session API error:", err);
+      }
+
+      closeUserModal();
+      launchModule(pendingModule.key);
+    }
+
+    async function persistProgress(rightCount, wrongCount, score) {
+      const elapsedSec = Math.max(1, Math.floor((Date.now() - currentSession.startTime) / 1000));
+      if (!currentSession.id) return;
+      try {
+        await fetch(`/api/sessions/${currentSession.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rightCount,
+            wrongCount,
+            score,
+            elapsedSeconds: elapsedSec
+          })
+        });
+      } catch (e) {
+        console.warn("Update session failed:", e);
+      }
+    }
+
+    function goBackToDashboard() {
+      if (colorTimerInterval) clearInterval(colorTimerInterval);
+      showScreen('screen-dashboard');
+    }
+
+    async function openAdminModal() {
+      document.getElementById('adminModal').classList.add('open');
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="9">Loading sessions...</td></tr>';
+      try {
+        const res = await fetch('/api/sessions');
+        const rows = await res.json();
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="9">No training sessions recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((r, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(r.traineeName)}</td>
+            <td>${escapeHtml(r.employeeId)}</td>
+            <td>${escapeHtml(r.sessionDateLabel)}</td>
+            <td>${escapeHtml(r.moduleName)}</td>
+            <td>${r.rightCount}</td>
+            <td>${r.wrongCount}</td>
+            <td>${r.score}</td>
+            <td>${r.elapsedSeconds}s</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="9">Unable to fetch from /api/sessions</td></tr>';
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function launchModule(key) {
+      if (key === 'COLOR_GAME') initColorGame();
+      else if (key === 'MEMORY_GAME') initMemoryGame();
+      else if (key === 'COMPONENT_ID') initComponentModule();
+      else if (key === 'DEFECT_ID') initDefectModule();
+    }
+
+    // ==========================================
+    // OPTION 1: COLOR IDENTIFICATION GAME (8x12)
+    // ==========================================
+    const COLOR_SWATCH_POOL = [
+      { code: 'pink-green', left: '#f5a9c8', right: '#8ce68c' },
+      { code: 'black-pink', left: '#000000', right: '#f5a9c8' },
+      { code: 'pink-yellow', left: '#f5a9c8', right: '#ffff00' },
+      { code: 'green-gray', left: '#8ce68c', right: '#808080' },
+      { code: 'orchid-white', left: '#e673e6', right: '#ffffff' },
+      { code: 'green-red', left: '#8ce68c', right: '#ff0000' },
+      { code: 'yellow-blue', left: '#ffff00', right: '#0000ff' },
+      { code: 'red-black', left: '#ff0000', right: '#000000' },
+      { code: 'green-dark', left: '#007300', right: '#8ce68c' },
+      { code: 'maroon', left: '#802020', right: '#802020' },
+      { code: 'red-yellow', left: '#ff0000', right: '#ffff00' },
+      { code: 'brown-tan', left: '#b8621b', right: '#b8621b' },
+      { code: 'black-blue', left: '#000000', right: '#0000ff' },
+      { code: 'blue-solid', left: '#0000ff', right: '#0000ff' },
+      { code: 'white-black', left: '#ffffff', right: '#000000' },
+      { code: 'gray-solid', left: '#808080', right: '#808080' },
+      { code: 'red-solid', left: '#ff0000', right: '#ff0000' },
+      { code: 'pink-solid', left: '#f5a9c8', right: '#f5a9c8' },
+      { code: 'skyblue-solid', left: '#87ceeb', right: '#87ceeb' },
+      { code: 'yellow-solid', left: '#ffff00', right: '#ffff00' }
+    ];
+
+    let colorTargetTop4 = [];
+    let colorUserBottom4 = [];
+    let selectedBottomIdx = null;
+    let colorTimerInterval = null;
+    let colorSecondsElapsed = 0;
+
+    function renderSwatchIntoElement(el, swatch) {
+      el.innerHTML = '';
+      if (!swatch) return;
+      if (swatch.left === swatch.right) {
+        el.style.background = swatch.left;
+      } else {
+        el.style.background = 'none';
+        const lDiv = document.createElement('div');
+        lDiv.style.cssText = `width:72%; height:100%; background:${swatch.left};`;
+        const rDiv = document.createElement('div');
+        rDiv.style.cssText = `width:28%; height:100%; background:${swatch.right};`;
+        el.appendChild(lDiv);
+        el.appendChild(rDiv);
+      }
+    }
+
+    function initColorGame() {
+      showScreen('screen-color');
+      document.getElementById('colorUserName').textContent = currentSession.traineeName;
+      document.getElementById('colorUserId').textContent = currentSession.employeeId;
+      document.getElementById('colorRightCount').textContent = '';
+      document.getElementById('colorWrongCount').textContent = '';
+
+      colorSecondsElapsed = 0;
+      document.getElementById('colorTimer').textContent = '00:00';
+      if (colorTimerInterval) clearInterval(colorTimerInterval);
+      colorTimerInterval = setInterval(() => {
+        colorSecondsElapsed++;
+        const mm = String(Math.floor(colorSecondsElapsed / 60)).padStart(2, '0');
+        const ss = String(colorSecondsElapsed % 60).padStart(2, '0');
+        document.getElementById('colorTimer').textContent = `${mm}:${ss}`;
+      }, 1000);
+
+      colorTargetTop4 = Array.from({ length: 48 }, (_, i) => COLOR_SWATCH_POOL[i % COLOR_SWATCH_POOL.length]);
+      colorUserBottom4 = Array(48).fill(null);
+      selectedBottomIdx = null;
+
+      const gridEl = document.getElementById('colorGrid');
+      gridEl.innerHTML = '';
+
+      for (let i = 0; i < 96; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'swatch-cell';
+        if (i < 48) {
+          renderSwatchIntoElement(cell, colorTargetTop4[i]);
+        } else {
+          const bIdx = i - 48;
+          cell.classList.add('blank');
+          cell.dataset.bIdx = bIdx;
+          cell.onclick = () => {
+            document.querySelectorAll('.swatch-cell.blank').forEach(c => c.classList.remove('selected'));
+            cell.classList.add('selected');
+            selectedBottomIdx = bIdx;
+          };
+        }
+        gridEl.appendChild(cell);
+      }
+
+      const paletteEl = document.querySelector('.palette-bar');
+      paletteEl.querySelectorAll('.palette-chip').forEach(n => n.remove());
+      COLOR_SWATCH_POOL.forEach(sw => {
+        const chip = document.createElement('div');
+        chip.className = 'palette-chip';
+        renderSwatchIntoElement(chip, sw);
+        chip.title = sw.code;
+        chip.onclick = () => {
+          if (selectedBottomIdx === null) {
+            alert('Select a blank cell in the bottom 4 rows first.');
+            return;
+          }
+          colorUserBottom4[selectedBottomIdx] = sw;
+          const targetCell = document.querySelector(`.swatch-cell.blank[data-b-idx="${selectedBottomIdx}"]`);
+          renderSwatchIntoElement(targetCell, sw);
+        };
+        paletteEl.appendChild(chip);
+      });
+    }
+
+    async function submitColorGame() {
+      let right = 0;
+      let wrong = 0;
+      for (let i = 0; i < 48; i++) {
+        if (colorUserBottom4[i] && colorUserBottom4[i].code === colorTargetTop4[i].code) {
+          right++;
+        } else {
+          wrong++;
+        }
+      }
+      document.getElementById('colorRightCount').textContent = right;
+      document.getElementById('colorWrongCount').textContent = wrong;
+      await persistProgress(right, wrong, right);
+    }
+
+    // ==========================================
+    // OPTION 2: MEMORY CHECK GAME (3x3)
+    // ==========================================
+    const MEMORY_COLORS = [
+      { name: 'green', hex: '#008000', fg: '#fff' },
+      { name: 'yellow', hex: '#ffff00', fg: '#111' },
+      { name: 'magenta', hex: '#ff00ff', fg: '#fff' },
+      { name: 'red', hex: '#ff0000', fg: '#fff' },
+      { name: 'blue', hex: '#0000ff', fg: '#fff' },
+      { name: 'navy', hex: '#000080', fg: '#fff' },
+      { name: 'black', hex: '#000000', fg: '#fff' },
+      { name: 'brown', hex: '#a52a2a', fg: '#fff' },
+      { name: 'gray', hex: '#808080', fg: '#fff' }
+    ];
+
+    let memSolution = [];
+    let memGuesses = [];
+    let memSelectedCell = 0;
+    let memScore = 0;
+
+    function initMemoryGame() {
+      showScreen('screen-memory');
+      memScore = 0;
+      document.getElementById('memoryScore').textContent = memScore;
+
+      const btnStack = document.getElementById('memoryColorButtons');
+      btnStack.innerHTML = '';
+      MEMORY_COLORS.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'color-pick-btn';
+        b.textContent = c.name;
+        b.style.backgroundColor = c.hex;
+        b.style.color = c.fg;
+        b.onclick = () => applyMemoryColor(c.name, c.hex);
+        btnStack.appendChild(b);
+      });
+
+      startMemoryRound();
+    }
+
+    function startMemoryRound() {
+      memSolution = Array.from({ length: 9 }, () => MEMORY_COLORS[Math.floor(Math.random() * MEMORY_COLORS.length)].name);
+      memGuesses = Array(9).fill(null);
+      memSelectedCell = 0;
+
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mem-cell' + (i === 0 ? ' selected-cell' : '');
+        const solObj = MEMORY_COLORS.find(x => x.name === memSolution[i]);
+        cell.style.backgroundColor = solObj.hex;
+        cell.dataset.idx = i;
+        cell.onclick = () => {
+          document.querySelectorAll('.mem-cell').forEach(el => el.classList.remove('selected-cell'));
+          cell.classList.add('selected-cell');
+          memSelectedCell = i;
+        };
+        grid.appendChild(cell);
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll('.mem-cell').forEach(cell => {
+          cell.style.backgroundColor = '#1e293b';
+          cell.textContent = '?';
+          cell.style.color = '#94a3b8';
+          cell.style.display = 'flex';
+          cell.style.alignItems = 'center';
+          cell.style.justifyContent = 'center';
+          cell.style.fontSize = '26px';
+        });
+      }, 2200);
+    }
+
+    function applyMemoryColor(colorName, hex) {
+      memGuesses[memSelectedCell] = colorName;
+      const cell = document.querySelector(`.mem-cell[data-idx="${memSelectedCell}"]`);
+      if (cell) {
+        cell.style.backgroundColor = hex;
+        cell.textContent = '';
+      }
+      if (memSelectedCell < 8) {
+        memSelectedCell++;
+        document.querySelectorAll('.mem-cell').forEach(el => el.classList.remove('selected-cell'));
+        const next = document.querySelector(`.mem-cell[data-idx="${memSelectedCell}"]`);
+        if (next) next.classList.add('selected-cell');
+      }
+    }
+
+    async function submitMemoryGame() {
+      let roundRight = 0;
+      let roundWrong = 0;
+      for (let i = 0; i < 9; i++) {
+        if (memGuesses[i] === memSolution[i]) roundRight++;
+        else roundWrong++;
+      }
+      memScore += roundRight;
+      document.getElementById('memoryScore').textContent = memScore;
+      await persistProgress(roundRight, roundWrong, memScore);
+      alert(`Round Complete! Matched ${roundRight}/9. Total Score: ${memScore}`);
+      startMemoryRound();
+    }
+
+    // ==========================================
+    // OPTION 3: COMPONENT IDENTIFICATION (Exact Photos)
+    // ==========================================
+    const DEFAULT_COMPONENTS = [
+      { name: 'Dummy Seal', imagePath: '/images/dummy-seal.png' },
+      { name: 'PVC Cap', imagePath: '/images/pvc-cap.png' },
+      { name: '6 Pole Red Connector', imagePath: '/images/six-pole-red-connector.png' },
+      { name: 'Slit Sleeve', imagePath: '/images/slit-sleeve.png' },
+      { name: 'ECU Connector', imagePath: '/images/ecu-connector.png' },
+      { name: 'PVC Tape', imagePath: '/images/pvc-tape.png' },
+      { name: 'Clamp', imagePath: '/images/clamp.png' },
+      { name: 'Ring Terminal', imagePath: '/images/ring-terminal.png' },
+      { name: 'Unslit Sleeve', imagePath: '/images/unslit-sleeve.png' },
+      { name: 'Transparent Cap', imagePath: '/images/transparent-cap.png' },
+      { name: 'Joint Crimping', imagePath: '/images/joint-crimping.png' },
+      { name: 'Grommet', imagePath: '/images/grommet.png' }
+    ];
+
+    let activeCompTestItems = [];
+    let compDropAssignments = {};
+
+    async function initComponentModule() {
+      showScreen('screen-component');
+      switchComponentTab('master');
+      try {
+        const res = await fetch('/api/catalog?category=COMPONENT');
+        const data = await res.json();
+        catalogCache.COMPONENT = data && data.length ? data : DEFAULT_COMPONENTS;
+      } catch {
+        catalogCache.COMPONENT = DEFAULT_COMPONENTS;
+      }
+      renderComponentMaster();
+      renderComponentTest();
+    }
+
+    function switchComponentTab(mode) {
+      document.getElementById('tabCompMaster').classList.toggle('active', mode === 'master');
+      document.getElementById('tabCompTest').classList.toggle('active', mode === 'test');
+      document.getElementById('compMasterView').style.display = mode === 'master' ? 'grid' : 'none';
+      document.getElementById('compTestView').style.display = mode === 'test' ? 'flex' : 'none';
+    }
+
+    function renderComponentMaster() {
+      const container = document.getElementById('compMasterView');
+      container.innerHTML = catalogCache.COMPONENT.map(item => `
+        <div class="catalog-card">
+          <img src="${item.imagePath}" alt="${escapeHtml(item.name)}" />
+          <div class="catalog-label">${escapeHtml(item.name)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderComponentTest() {
+      const all = catalogCache.COMPONENT;
+      activeCompTestItems = [...all].sort(() => Math.random() - 0.5).slice(0, 6);
+      compDropAssignments = {};
+
+      const grid = document.getElementById('compTestGrid');
+      grid.innerHTML = activeCompTestItems.map((item, idx) => `
+        <div class="test-pair">
+          <div class="test-img-box"><img src="${item.imagePath}" alt="Component ${idx + 1}" /></div>
+          <span class="arrow-sym">→</span>
+          <div class="drop-zone" data-slot="${idx}"
+               ondragover="event.preventDefault(); this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="handleDrop(event, 'comp', ${idx})"></div>
+        </div>
+      `).join('');
+
+      const tray = document.getElementById('compTilesTray');
+      const shuffledLabels = all.map(x => x.name).sort(() => Math.random() - 0.5);
+      tray.innerHTML = shuffledLabels.map(label => `
+        <div class="drag-tile" draggable="true"
+             ondragstart="event.dataTransfer.setData('text/plain', '${escapeHtml(label)}')">
+          ${escapeHtml(label)}
+        </div>
+      `).join('');
+    }
+
+    function handleDrop(event, kind, slotIdx) {
+      event.preventDefault();
+      const label = event.dataTransfer.getData('text/plain');
+      if (!label) return;
+      if (kind === 'comp') {
+        compDropAssignments[slotIdx] = label;
+        const zone = document.querySelector(`#compTestGrid .drop-zone[data-slot="${slotIdx}"]`);
+        zone.classList.remove('drag-over');
+        zone.textContent = label;
+      } else {
+        defDropAssignments[slotIdx] = label;
+        const zone = document.querySelector(`#defTestRow .drop-zone[data-slot="${slotIdx}"]`);
+        zone.classList.remove('drag-over');
+        zone.textContent = label;
+      }
+    }
+
+    async function submitComponentTest() {
+      let right = 0;
+      let wrong = 0;
+      activeCompTestItems.forEach((item, idx) => {
+        if (compDropAssignments[idx] === item.name) right++;
+        else wrong++;
+      });
+      await persistProgress(right, wrong, right);
+      alert(`Component Test Submitted! Right: ${right}, Wrong: ${wrong}`);
+    }
+
+    // ==========================================
+    // OPTION 5: DEFECT IDENTIFICATION (Exact Photos)
+    // ==========================================
+    const DEFAULT_DEFECTS = [
+      { name: 'High Core', imagePath: '/images/high-core.png' },
+      { name: 'Low Insulation', imagePath: '/images/low-insulation.png' }
+    ];
+
+    let activeDefTestItems = [];
+    let defDropAssignments = {};
+
+    async function initDefectModule() {
+      showScreen('screen-defect');
+      switchDefectTab('master');
+      try {
+        const res = await fetch('/api/catalog?category=DEFECT');
+        const data = await res.json();
+        catalogCache.DEFECT = data && data.length ? data : DEFAULT_DEFECTS;
+      } catch {
+        catalogCache.DEFECT = DEFAULT_DEFECTS;
+      }
+      renderDefectMaster();
+      renderDefectTest();
+    }
+
+    function switchDefectTab(mode) {
+      document.getElementById('tabDefMaster').classList.toggle('active', mode === 'master');
+      document.getElementById('tabDefTest').classList.toggle('active', mode === 'test');
+      document.getElementById('defMasterView').style.display = mode === 'master' ? 'flex' : 'none';
+      document.getElementById('defTestView').style.display = mode === 'test' ? 'flex' : 'none';
+    }
+
+    function renderDefectMaster() {
+      const container = document.getElementById('defMasterView');
+      container.innerHTML = catalogCache.DEFECT.map(item => `
+        <div class="defect-learn-card">
+          <img src="${item.imagePath}" alt="${escapeHtml(item.name)}" />
+          <div class="defect-learn-title">${escapeHtml(item.name)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDefectTest() {
+      const items = catalogCache.DEFECT.slice(0, 2);
+      activeDefTestItems = items.length === 2 ? [items[1], items[0]] : items;
+      defDropAssignments = {};
+
+      const row = document.getElementById('defTestRow');
+      row.innerHTML = activeDefTestItems.map((item, idx) => `
+        <div class="test-pair">
+          <div class="test-img-box" style="width:130px; height:180px;">
+            <img src="${item.imagePath}" alt="Defect ${idx + 1}" />
+          </div>
+          <span class="arrow-sym">→</span>
+          <div class="drop-zone" style="width:130px; height:180px;" data-slot="${idx}"
+               ondragover="event.preventDefault(); this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="handleDrop(event, 'def', ${idx})"></div>
+        </div>
+      `).join('');
+
+      const leftTiles = document.getElementById('defTilesLeft');
+      leftTiles.innerHTML = items.map(item => `
+        <div class="drag-tile" style="padding: 10px 18px; font-size: 14px;" draggable="true"
+             ondragstart="event.dataTransfer.setData('text/plain', '${escapeHtml(item.name)}')">
+          ${escapeHtml(item.name)}
+        </div>
+      `).join('');
+    }
+
+    async function submitDefectTest() {
+      let right = 0;
+      let wrong = 0;
+      activeDefTestItems.forEach((item, idx) => {
+        if (defDropAssignments[idx] === item.name) right++;
+        else wrong++;
+      });
+      await persistProgress(right, wrong, right);
+      alert(`Defect Test Submitted! Right: ${right}, Wrong: ${wrong}`);
+    }
+  </script>
+</body>
+</html>
+
+```
